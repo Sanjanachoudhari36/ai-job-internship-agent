@@ -68,7 +68,6 @@ const App = {
     const isSignup = mode === 'signup';
     panel.innerHTML = isSignup ? `
       <div class="auth-heading">
-        <span class="auth-project-name">AI Job and Internship Automation Platform</span>
         <span class="auth-kicker">CREATE YOUR ACCOUNT</span>
         <h2>Start your journey.</h2>
         <p>Build your profile and let your next opportunity find you.</p>
@@ -107,10 +106,9 @@ const App = {
       <p class="auth-switch">Already have an account? <a href="/login" data-auth-route="login">Log in</a></p>
     ` : `
       <div class="auth-heading">
-        <span class="auth-project-name">AI Job and Internship Automation Platform</span>
         <span class="auth-kicker">YOUR CAREER, IN MOTION</span>
         <h2>Welcome Back!</h2>
-        <p>Your AI-powered career journey starts here.</p>
+        <p>Your journey to the right career opportunity starts here.</p>
       </div>
       <form class="auth-form" id="login-form" novalidate>
         <label class="auth-field">
@@ -128,7 +126,7 @@ const App = {
         <p class="auth-message" id="auth-message" role="alert"></p>
         <button class="auth-submit" type="submit"><span>Log in to your account</span><i class="fa-solid fa-arrow-right"></i></button>
       </form>
-      <div class="auth-divider"><span>NEW TO CAREERPILOT?</span></div>
+      <div class="auth-divider"><span>NEW TO THE PLATFORM?</span></div>
       <p class="auth-switch">Create an account to find your next opportunity. <a href="/signup" data-auth-route="signup">Sign up</a></p>
       <div class="auth-trust"><i class="fa-solid fa-lock"></i> Secure sign-in · Your data is always yours</div>
     `;
