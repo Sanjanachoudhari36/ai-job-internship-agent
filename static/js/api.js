@@ -6,20 +6,23 @@ const API = {
   tokenKey: 'career_agent_token',
 
   getToken() {
-    return localStorage.getItem(this.tokenKey);
+    return sessionStorage.getItem(this.tokenKey) || localStorage.getItem(this.tokenKey);
   },
 
-  setToken(token) {
-    localStorage.setItem(this.tokenKey, token);
+  setToken(token, rememberMe = false) {
+    this.clearToken();
+    const storage = rememberMe ? localStorage : sessionStorage;
+    storage.setItem(this.tokenKey, token);
   },
 
   clearToken() {
+    sessionStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.tokenKey);
   },
 
   async request(endpoint, options = {}) {
     const url = `${this.baseUrl}${endpoint}`;
-    const headers = options.headers || {};
+    const headers = { ...(options.headers || {}) };
 
     const token = this.getToken();
     if (token) {
@@ -36,18 +39,15 @@ const API = {
         headers
       });
 
-      if (response.status === 401 && !endpoint.includes('/auth/login')) {
-        // Attempt auto demo login
-        await this.autoDemoLogin();
-        // Retry request once
-        headers['Authorization'] = `Bearer ${this.getToken()}`;
-        const retry = await fetch(url, { ...options, headers });
-        return await retry.json();
+      if (response.status === 401 && !['/auth/login', '/auth/register'].includes(endpoint)) {
+        this.clearToken();
+        window.dispatchEvent(new CustomEvent('auth:expired'));
       }
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ detail: 'Request failed' }));
-        throw new Error(errorData.detail || `HTTP Error ${response.status}`);
+        const detail = errorData.detail;
+        throw new Error(typeof detail === 'string' ? detail : `HTTP Error ${response.status}`);
       }
 
       return await response.json();
@@ -58,21 +58,21 @@ const API = {
   },
 
   // Auth
-  async login(email, password) {
+  async login(email, password, rememberMe = false) {
     const data = await this.request('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ email, password, remember_me: rememberMe })
     });
     if (data.access_token) {
-      this.setToken(data.access_token);
+      this.setToken(data.access_token, rememberMe);
     }
     return data;
   },
 
-  async register(name, email, password) {
+  async register(name, email, password, userType) {
     const data = await this.request('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password })
+      body: JSON.stringify({ name, email, password, user_type: userType })
     });
     if (data.access_token) {
       this.setToken(data.access_token);
@@ -229,14 +229,5 @@ const API = {
   // Analytics
   async getDashboardAnalytics() {
     return await this.request('/analytics/dashboard');
-  },
-
-  // Auto demo login helper
-  async autoDemoLogin() {
-    try {
-      await this.login('student@example.com', 'password123');
-    } catch (e) {
-      console.warn('Auto demo login fell back:', e);
-    }
   }
 };

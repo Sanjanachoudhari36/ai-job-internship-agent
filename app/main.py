@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from sqlalchemy import inspect, text
 
 from app.config import settings
 from app.database import engine, Base, SessionLocal, IS_MONGODB, get_db
@@ -23,6 +24,12 @@ from app.routers import (
 # Initialize database schema if SQL
 if not IS_MONGODB and engine:
     Base.metadata.create_all(bind=engine)
+    inspector = inspect(engine)
+    if "users" in inspector.get_table_names():
+        user_cols = {col["name"] for col in inspector.get_columns("users")}
+        if "user_type" not in user_cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE users ADD COLUMN user_type VARCHAR(50) DEFAULT 'Student'"))
 
 # Seed initial jobs and demo candidate if empty
 db_gen = get_db()

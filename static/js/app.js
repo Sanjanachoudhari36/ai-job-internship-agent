@@ -3,6 +3,7 @@
  */
 const App = {
   currentView: 'dashboard',
+  authenticated: false,
   views: {
     dashboard: { component: DashboardView, title: 'AI Career Dashboard', subtitle: 'Overview of matches, active applications, deadlines and agent telemetry', icon: 'fa-chart-pie' },
     jobs: { component: JobsView, title: 'Opportunity Discovery & Matcher', subtitle: 'Search, filter and score compatibility across job and internship sources', icon: 'fa-briefcase' },
@@ -21,20 +22,191 @@ const App = {
     this.setupNavigation();
     this.setupGlobalActions();
     this.setupModal();
+    window.addEventListener('popstate', () => this.handleRoute());
+    window.addEventListener('auth:expired', () => {
+      if (this.authenticated) {
+        this.authenticated = false;
+        this.showAuthPage('login');
+      }
+    });
 
-    // Auto-login demo candidate
-    if (!API.getToken()) {
-      await API.autoDemoLogin();
+    if (API.getToken()) {
+      try {
+        const profile = await API.getProfile();
+        this.showAuthenticatedApp(profile);
+        return;
+      } catch (error) {
+        API.clearToken();
+      }
     }
 
-    try {
-      const profile = await API.getProfile();
-      this.updateUserBadge(profile.name, profile.email);
-    } catch (e) {
-      console.warn('Init profile load:', e);
-    }
+    this.showAuthPage(window.location.pathname === '/signup' ? 'signup' : 'login', true);
+  },
 
-    // Default route
+  handleRoute() {
+    if (this.authenticated) {
+      this.showAuthenticatedApp(null);
+      return;
+    }
+    this.showAuthPage(window.location.pathname === '/signup' ? 'signup' : 'login');
+  },
+
+  showAuthPage(mode, replaceUrl = false) {
+    this.authenticated = false;
+    document.getElementById('app-container').hidden = true;
+    document.getElementById('auth-screen').hidden = false;
+    this.renderAuthPage(mode);
+
+    const path = mode === 'signup' ? '/signup' : '/login';
+    if (window.location.pathname !== path) {
+      window.history[replaceUrl ? 'replaceState' : 'pushState']({}, '', path);
+    }
+  },
+
+  renderAuthPage(mode) {
+    const panel = document.getElementById('auth-panel');
+    const isSignup = mode === 'signup';
+    panel.innerHTML = isSignup ? `
+      <div class="auth-heading">
+        <span class="auth-project-name">AI Job and Internship Automation Platform</span>
+        <span class="auth-kicker">CREATE YOUR ACCOUNT</span>
+        <h2>Start your journey.</h2>
+        <p>Build your profile and let your next opportunity find you.</p>
+      </div>
+      <form class="auth-form" id="signup-form" novalidate>
+        <label class="auth-field">
+          <span>Full name</span>
+          <span class="auth-input-wrap"><i class="fa-regular fa-user"></i><input id="signup-name" name="name" type="text" placeholder="Your full name" autocomplete="name" minlength="2" maxlength="150" required></span>
+        </label>
+        <label class="auth-field">
+          <span>Email address</span>
+          <span class="auth-input-wrap"><i class="fa-regular fa-envelope"></i><input id="signup-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="150" required></span>
+        </label>
+        <label class="auth-field">
+          <span>Password</span>
+          <span class="auth-input-wrap"><i class="fa-solid fa-lock"></i><input id="signup-password" name="password" type="password" placeholder="At least 6 characters" autocomplete="new-password" minlength="6" maxlength="128" required><button class="password-toggle" type="button" data-toggle-password="signup-password" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></span>
+        </label>
+        <label class="auth-field">
+          <span>Confirm password</span>
+          <span class="auth-input-wrap"><i class="fa-solid fa-lock"></i><input id="signup-confirm-password" name="confirm_password" type="password" placeholder="Re-enter your password" autocomplete="new-password" minlength="6" maxlength="128" required><button class="password-toggle" type="button" data-toggle-password="signup-confirm-password" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></span>
+        </label>
+        <label class="auth-field">
+          <span>I am a</span>
+          <span class="auth-input-wrap select-wrap"><i class="fa-solid fa-user-graduate"></i>
+            <select id="signup-user-type" name="user_type" required>
+              <option value="Student">Student</option>
+              <option value="Fresher">Fresher</option>
+              <option value="Job Seeker">Job Seeker</option>
+            </select>
+            <i class="fa-solid fa-chevron-down select-chevron"></i>
+          </span>
+        </label>
+        <p class="auth-message" id="auth-message" role="alert"></p>
+        <button class="auth-submit" type="submit"><span>Create account</span><i class="fa-solid fa-arrow-right"></i></button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="/login" data-auth-route="login">Log in</a></p>
+    ` : `
+      <div class="auth-heading">
+        <span class="auth-project-name">AI Job and Internship Automation Platform</span>
+        <span class="auth-kicker">YOUR CAREER, IN MOTION</span>
+        <h2>Welcome Back!</h2>
+        <p>Your AI-powered career journey starts here.</p>
+      </div>
+      <form class="auth-form" id="login-form" novalidate>
+        <label class="auth-field">
+          <span>Email address</span>
+          <span class="auth-input-wrap"><i class="fa-regular fa-envelope"></i><input id="login-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="150" required></span>
+        </label>
+        <label class="auth-field">
+          <span>Password</span>
+          <span class="auth-input-wrap"><i class="fa-solid fa-lock"></i><input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" data-toggle-password="login-password" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></span>
+        </label>
+        <div class="auth-options">
+          <label class="remember-option"><input id="remember-me" name="remember_me" type="checkbox"><span class="custom-checkbox"><i class="fa-solid fa-check"></i></span><span>Remember me</span></label>
+          <button type="button" class="forgot-link" id="forgot-password">Forgot password?</button>
+        </div>
+        <p class="auth-message" id="auth-message" role="alert"></p>
+        <button class="auth-submit" type="submit"><span>Log in to your account</span><i class="fa-solid fa-arrow-right"></i></button>
+      </form>
+      <div class="auth-divider"><span>NEW TO CAREERPILOT?</span></div>
+      <p class="auth-switch">Create an account to find your next opportunity. <a href="/signup" data-auth-route="signup">Sign up</a></p>
+      <div class="auth-trust"><i class="fa-solid fa-lock"></i> Secure sign-in · Your data is always yours</div>
+    `;
+
+    panel.querySelectorAll('[data-toggle-password]').forEach(button => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.togglePassword);
+        const showing = input.type === 'password';
+        input.type = showing ? 'text' : 'password';
+        button.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
+        button.innerHTML = `<i class="fa-regular ${showing ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+      });
+    });
+
+    panel.querySelectorAll('[data-auth-route]').forEach(link => {
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        this.showAuthPage(link.dataset.authRoute);
+      });
+    });
+
+    const forgotButton = document.getElementById('forgot-password');
+    forgotButton?.addEventListener('click', () => {
+      const message = document.getElementById('auth-message');
+      message.textContent = 'Password reset is not configured for this installation. Please contact your platform administrator.';
+      message.classList.add('auth-message-info');
+    });
+
+    const form = document.getElementById(isSignup ? 'signup-form' : 'login-form');
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const message = document.getElementById('auth-message');
+      message.textContent = '';
+      message.classList.remove('auth-message-info');
+      if (!form.reportValidity()) return;
+
+      const submit = form.querySelector('.auth-submit');
+      submit.disabled = true;
+      submit.classList.add('is-loading');
+      try {
+        if (isSignup) {
+          const password = document.getElementById('signup-password').value;
+          const confirmation = document.getElementById('signup-confirm-password').value;
+          if (password !== confirmation) {
+            throw new Error('Your passwords do not match.');
+          }
+          await API.register(
+            document.getElementById('signup-name').value.trim(),
+            document.getElementById('signup-email').value.trim(),
+            password,
+            document.getElementById('signup-user-type').value
+          );
+        } else {
+          await API.login(
+            document.getElementById('login-email').value.trim(),
+            document.getElementById('login-password').value,
+            document.getElementById('remember-me').checked
+          );
+        }
+        const profile = await API.getProfile();
+        this.showAuthenticatedApp(profile);
+      } catch (error) {
+        message.textContent = error.message || 'We could not complete your request. Please try again.';
+      } finally {
+        submit.disabled = false;
+        submit.classList.remove('is-loading');
+      }
+    });
+  },
+
+  showAuthenticatedApp(profile) {
+    this.authenticated = true;
+    document.getElementById('auth-screen').hidden = true;
+    document.getElementById('app-container').hidden = false;
+    if (profile) this.updateUserBadge(profile.name, profile.email);
+    if (window.location.pathname !== '/dashboard') {
+      window.history.replaceState({}, '', '/dashboard');
+    }
     this.navigate('dashboard');
   },
 
@@ -88,12 +260,17 @@ const App = {
     const logoutBtn = document.getElementById('btn-logout');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', () => {
-        this.showAuthModal();
+        API.clearToken();
+        this.showAuthPage('login');
       });
     }
   },
 
   navigate(viewName) {
+    if (!this.authenticated) {
+      this.showAuthPage('login');
+      return;
+    }
     if (!this.views[viewName]) return;
 
     this.currentView = viewName;
@@ -190,67 +367,6 @@ const App = {
     }
 
     backdrop.classList.add('active');
-  },
-
-  showAuthModal() {
-    const content = `
-      <div style="display:flex; flex-direction:column; gap:16px;">
-        <p style="font-size:0.85rem; color:var(--text-secondary);">
-          Login with an existing account or register a new candidate profile:
-        </p>
-        <div class="form-group">
-          <label class="form-label">Email Address:</label>
-          <input type="email" id="auth-modal-email" class="input-field" value="student@example.com">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Password:</label>
-          <input type="password" id="auth-modal-password" class="input-field" value="password123">
-        </div>
-        <div style="display:flex; gap:10px;">
-          <button class="btn btn-primary btn-sm" id="auth-btn-login" style="flex:1;">Login</button>
-          <button class="btn btn-secondary btn-sm" id="auth-btn-register" style="flex:1;">Register New</button>
-        </div>
-        <div style="margin-top:10px;">
-           <button class="btn btn-secondary btn-sm" id="auth-btn-logout" style="width:100%;">
-           <i class="fa-solid fa-right-from-bracket"></i>Logout</button> 
-        </div>
-      </div>
-    `;
-
-    this.showModal('Account Management', content, null);
-
-    setTimeout(() => {
-      document.getElementById('auth-btn-login').addEventListener('click', async () => {
-        const email = document.getElementById('auth-modal-email').value;
-        const pass = document.getElementById('auth-modal-password').value;
-        try {
-          await API.login(email, pass);
-          App.showToast('Logged in successfully!', 'success');
-          document.getElementById('app-modal').classList.remove('active');
-          const p = await API.getProfile();
-          App.updateUserBadge(p.name, p.email);
-          App.navigate(App.currentView);
-        } catch (err) {
-          App.showToast(err.message, 'error');
-        }
-      });
-
-      document.getElementById('auth-btn-register').addEventListener('click', async () => {
-        const email = document.getElementById('auth-modal-email').value;
-        const pass = document.getElementById('auth-modal-password').value;
-        const name = prompt('Enter candidate full name:', 'Alex Morgan') || 'New Candidate';
-        try {
-          await API.register(name, email, pass);
-          App.showToast('Registered & logged in!', 'success');
-          document.getElementById('app-modal').classList.remove('active');
-          const p = await API.getProfile();
-          App.updateUserBadge(p.name, p.email);
-          App.navigate('profile');
-        } catch (err) {
-          App.showToast(err.message, 'error');
-        }
-      });
-    }, 100);
   },
 
   /* Toast Notification */

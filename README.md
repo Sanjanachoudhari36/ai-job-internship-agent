@@ -4,9 +4,12 @@ An **Agentic AI-powered Career Automation Platform** that intelligently discover
 
 Built according to the project specification sheet ([spec.md](spec.md)) as the single source of truth.
 
+The website opens on a dedicated sign-in screen; new users can register at `/signup`. JWT-authenticated sessions protect the dashboard and application APIs. Password recovery remains disabled until secure email delivery is configured.
+
 ---
 
 ## 🌟 Key Features & 7-Agent Architecture
+
 
 The platform coordinates **7 specialized AI agents**:
 

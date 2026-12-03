@@ -19,6 +19,7 @@ def get_profile(user: User = Depends(get_current_user)):
         "user_id": user.user_id,
         "name": user.name,
         "email": user.email,
+        "user_type": getattr(user, "user_type", None) or "Student",
         "education": user.education,
         "graduation_year": user.graduation_year,
         "skills": user.get_skills_list(),
@@ -40,6 +41,8 @@ def update_profile(
 ):
     if payload.name is not None:
         user.name = payload.name
+    if payload.user_type is not None:
+        user.user_type = payload.user_type
     if payload.education is not None:
         user.education = payload.education
     if payload.graduation_year is not None:
@@ -64,6 +67,7 @@ def update_profile(
         "user_id": user.user_id,
         "name": user.name,
         "email": user.email,
+        "user_type": getattr(user, "user_type", None) or "Student",
         "education": user.education,
         "graduation_year": user.graduation_year,
         "skills": user.get_skills_list(),

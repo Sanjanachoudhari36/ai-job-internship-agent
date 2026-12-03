@@ -18,7 +18,7 @@ def get_jobs(
     location: Optional[str] = Query(None, description="Location filter"),
     is_remote: Optional[bool] = Query(None, description="Remote filter"),
     limit: int = Query(50, ge=1, le=100),
-    user: Optional[User] = Depends(get_optional_user),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     jobs = JobSearchAgent.search_jobs(
@@ -69,7 +69,7 @@ def get_jobs(
 @router.get("/{job_id}", response_model=JobOut)
 def get_job(
     job_id: int,
-    user: Optional[User] = Depends(get_optional_user),
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     job = JobSearchAgent.get_job_by_id(db, job_id)
@@ -104,7 +104,7 @@ def get_job(
     return job_dict
 
 @router.post("", response_model=JobOut, status_code=status.HTTP_201_CREATED)
-def create_job(payload: JobCreate, db: Session = Depends(get_db)):
+def create_job(payload: JobCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     job = Job(
         company=payload.company,
         title=payload.title,

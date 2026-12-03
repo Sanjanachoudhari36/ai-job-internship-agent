@@ -3,16 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Job & Internship Automation Platform</title>
+  <title>AI Job and Internship Automation Platform</title>
   <meta name="description" content="Agentic AI Career Automation Platform for Job Discovery, ATS Matching, Resume Tailoring, Cover Letters, Application Tracking, and AI Mock Interviews.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/static/css/style.css?v=2.2.0">
+  <link rel="stylesheet" href="/static/css/style.css?v=2.3.0">
 </head>
 <body>
-  <div id="app-container">
+  <main class="auth-screen" id="auth-screen">
+    <section class="auth-showcase" aria-label="Career platform overview">
+      <a class="auth-brand" href="/login" aria-label="AI Career Platform login">
+        <span class="auth-brand-mark"><i class="fa-solid fa-sparkles"></i></span>
+        <span>Career<span class="auth-brand-accent">Pilot</span></span>
+      </a>
+
+      <div class="showcase-copy">
+        <span class="showcase-eyebrow"><span class="status-dot"></span> Your next opportunity starts here</span>
+        <h1>Make your next move<br>your <span>best one.</span></h1>
+        <p>One intelligent workspace to discover opportunities, sharpen your story, and move your career forward.</p>
+      </div>
+
+      <div class="career-illustration" aria-hidden="true">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="orbit orbit-three"></div>
+        <div class="orbit-node node-top"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        <div class="orbit-node node-left"><i class="fa-solid fa-file-lines"></i></div>
+        <div class="orbit-node node-right"><i class="fa-solid fa-briefcase"></i></div>
+        <div class="orbit-node node-bottom"><i class="fa-solid fa-chart-line"></i></div>
+        <div class="illustration-core">
+          <div class="core-glow"></div>
+          <i class="fa-solid fa-arrow-trend-up"></i>
+        </div>
+        <div class="opportunity-card">
+          <span class="opportunity-icon"><i class="fa-solid fa-bolt"></i></span>
+          <span><strong>New opportunity</strong><small>Product Designer · 94% match</small></span>
+          <i class="fa-solid fa-arrow-up-right-from-square opportunity-arrow"></i>
+        </div>
+        <div class="match-card">
+          <span class="match-ring">94</span>
+          <span><strong>Career fit</strong><small>Excellent match</small></span>
+        </div>
+      </div>
+
+      <div class="showcase-footer">
+        <span><i class="fa-solid fa-shield-halved"></i> Your career data stays yours</span>
+        <span>AI-powered career journey</span>
+      </div>
+    </section>
+
+    <section class="auth-content" aria-live="polite">
+      <div class="auth-panel" id="auth-panel"></div>
+      <p class="auth-legal">By continuing, you agree to our <span>Terms of Service</span> and <span>Privacy Policy</span>.</p>
+    </section>
+  </main>
+
+  <div id="app-container" hidden>
     <!-- Sidebar Navigation -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -78,7 +126,7 @@
           <div class="user-name" id="sidebar-username">Alex Morgan</div>
           <div class="user-role" id="sidebar-useremail">student@example.com</div>
         </div>
-        <button class="btn-icon" id="btn-logout" title="Switch Account / Logout">
+        <button class="btn-icon" id="btn-logout" title="Logout">
           <i class="fa-solid fa-right-from-bracket"></i>
         </button>
       </div>
@@ -137,16 +185,17 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
   
-  <script src="/static/js/api.js?v=2.2.0"></script>
-  <script src="/static/js/components/dashboard.js?v=2.2.0"></script>
-  <script src="/static/js/components/jobs.js?v=2.2.0"></script>
-  <script src="/static/js/components/workflow_builder.js?v=2.2.0"></script>
-  <script src="/static/js/components/resume.js?v=2.2.0"></script>
-  <script src="/static/js/components/cover_letter.js?v=2.2.0"></script>
-  <script src="/static/js/components/tracker.js?v=2.2.0"></script>
-  <script src="/static/js/components/interview.js?v=2.2.0"></script>
-  <script src="/static/js/components/orchestrator.js?v=2.2.0"></script>
-  <script src="/static/js/components/profile.js?v=2.2.0"></script>
-  <script src="/static/js/app.js?v=2.2.0"></script>
+  <script src="/static/js/api.js?v=2.3.0"></script>
+  <script src="/static/js/components/auth.js?v=2.3.0"></script>
+  <script src="/static/js/components/dashboard.js?v=2.3.0"></script>
+  <script src="/static/js/components/jobs.js?v=2.3.0"></script>
+  <script src="/static/js/components/workflow_builder.js?v=2.3.0"></script>
+  <script src="/static/js/components/resume.js?v=2.3.0"></script>
+  <script src="/static/js/components/cover_letter.js?v=2.3.0"></script>
+  <script src="/static/js/components/tracker.js?v=2.3.0"></script>
+  <script src="/static/js/components/interview.js?v=2.3.0"></script>
+  <script src="/static/js/components/orchestrator.js?v=2.3.0"></script>
+  <script src="/static/js/components/profile.js?v=2.3.0"></script>
+  <script src="/static/js/app.js?v=2.3.0"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@ class User(Base):
     name = Column(String(150), nullable=False)
     email = Column(String(150), unique=True, index=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
+    user_type = Column(String(50), default="Student")  # Student, Fresher, Job Seeker
     
     # Profile information
     education = Column(String(255), default="")  # e.g., "B.Tech Computer Science"

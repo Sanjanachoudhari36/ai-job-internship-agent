@@ -1,16 +1,26 @@
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Literal
 from datetime import datetime
 from pydantic import BaseModel, EmailStr, Field
 
 # ----------------- Auth Schemas -----------------
 class UserRegister(BaseModel):
-    name: str
+    name: str = Field(..., min_length=2, max_length=150)
     email: EmailStr
-    password: str
+    password: str = Field(..., min_length=6, max_length=128)
+    user_type: Literal["Student", "Fresher", "Job Seeker"] = "Student"
 
 class UserLogin(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(..., min_length=1)
+    remember_me: bool = False
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    email: EmailStr
+    reset_token: str = Field(..., min_length=10)
+    new_password: str = Field(..., min_length=6, max_length=128)
 
 class Token(BaseModel):
     access_token: str
@@ -19,6 +29,7 @@ class Token(BaseModel):
 
 class UserProfileUpdate(BaseModel):
     name: Optional[str] = None
+    user_type: Optional[str] = None
     education: Optional[str] = None
     graduation_year: Optional[int] = None
     skills: Optional[List[str]] = None
@@ -32,6 +43,7 @@ class UserOut(BaseModel):
     user_id: int
     name: str
     email: str
+    user_type: Optional[str] = "Student"
     education: Optional[str] = ""
     graduation_year: Optional[int] = None
     skills: List[str] = []
